@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
+  const { success } = useToast();
 
   // Hide navigation on auth pages
   const hideNav = location.pathname === '/login' || location.pathname === '/register';
@@ -102,7 +105,11 @@ const Navigation = () => {
                       Profile
                     </Link>
                     <button
-                      onClick={logout}
+                      onClick={() => {
+                        logout();
+                        success('Logged out successfully!');
+                        navigate('/');
+                      }}
                       className="block w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-surface"
                     >
                       Logout

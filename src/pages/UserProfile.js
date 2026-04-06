@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const UserProfile = () => {
   const { user, updateUser } = useAuth();
+  const { success, error: showError, warning } = useToast();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -87,9 +89,9 @@ const UserProfile = () => {
 
       const data = await response.json();
       updateUser(data.data.user);
-      setMessage('Profile updated successfully!');
+      success('Profile updated successfully!');
     } catch (error) {
-      setMessage(error.message);
+      showError(error.message || 'Failed to update profile');
     } finally {
       setLoading(false);
     }
@@ -99,7 +101,7 @@ const UserProfile = () => {
     e.preventDefault();
     
     if (formData.newPassword !== formData.confirmPassword) {
-      setMessage('Passwords do not match');
+      warning('Passwords do not match');
       return;
     }
 
@@ -125,7 +127,8 @@ const UserProfile = () => {
         throw new Error(error.message || 'Password change failed');
       }
 
-      setMessage('Password changed successfully!');
+      const data = await response.json();
+      success('Password changed successfully!');
       setFormData(prev => ({
         ...prev,
         currentPassword: '',
@@ -133,7 +136,7 @@ const UserProfile = () => {
         confirmPassword: ''
       }));
     } catch (error) {
-      setMessage(error.message);
+      showError(error.message || 'Failed to change password');
     } finally {
       setLoading(false);
     }

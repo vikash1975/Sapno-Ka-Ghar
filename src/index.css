@@ -44,6 +44,10 @@
     @apply backdrop-blur-xl bg-surface/60;
   }
   
+  .toast-glass {
+    @apply backdrop-blur-lg bg-surface/80;
+  }
+  
   .gilded-button {
     @apply bg-gradient-to-br from-primary to-primary-container text-on-primary;
   }

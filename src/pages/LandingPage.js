@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
 
 const LandingPage = () => {
+  const { isAuthenticated, user } = useAuth();
   return (
     <main className="relative h-screen w-full flex flex-col justify-center items-center overflow-hidden">
       {/* Background Layer */}
@@ -34,8 +36,17 @@ const LandingPage = () => {
           transition={{ duration: 1.2, delay: 0.4 }}
           className="font-headline text-5xl md:text-8xl lg:text-9xl mb-8 tracking-tighter text-on-surface leading-[0.9] text-glow"
         >
-          Find Your <br/>
-          <span className="italic font-normal">Dream Home</span>
+          {isAuthenticated ? (
+            <>
+              Welcome Back, <br/>
+              <span className="italic font-normal">{user?.name}</span>
+            </>
+          ) : (
+            <>
+              Find Your <br/>
+              <span className="italic font-normal">Dream Home</span>
+            </>
+          )}
         </motion.h1>
         
         <motion.div 
@@ -45,7 +56,10 @@ const LandingPage = () => {
           className="flex flex-col items-center gap-10"
         >
           <p className="font-body text-lg md:text-xl text-on-surface-variant/80 max-w-xl mx-auto font-light leading-relaxed">
-            India's Most Trusted Real Estate Company - Promise to Bring Your Dream Home to Reality
+            {isAuthenticated 
+              ? `Welcome back ${user?.name}! Ready to find your perfect property?`
+              : "India's Most Trusted Real Estate Company - Promise to Bring Your Dream Home to Reality"
+            }
           </p>
           
           <motion.div 
@@ -54,19 +68,61 @@ const LandingPage = () => {
             transition={{ duration: 1.2, delay: 0.8 }}
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
-            <Link 
-              to="/properties"
-              className="gilded-button px-12 py-4 rounded-full text-lg font-semibold hover:scale-105 transition-transform shadow-2xl"
-            >
-              Find Homes
-            </Link>
-            <Link 
-              to="/about"
-              className="bg-surface/80 backdrop-blur-sm border border-outline/30 px-12 py-4 rounded-full text-lg font-semibold text-on-surface hover:bg-surface hover:scale-105 transition-all"
-            >
-              About Us
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link 
+                  to="/properties"
+                  className="gilded-button px-12 py-4 rounded-full text-lg font-semibold hover:scale-105 transition-transform shadow-2xl"
+                >
+                  Browse Properties
+                </Link>
+                <Link 
+                  to="/profile"
+                  className="bg-surface/80 backdrop-blur-sm border border-outline/30 px-12 py-4 rounded-full text-lg font-semibold text-on-surface hover:bg-surface hover:scale-105 transition-all"
+                >
+                  My Dashboard
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link 
+                  to="/properties"
+                  className="gilded-button px-12 py-4 rounded-full text-lg font-semibold hover:scale-105 transition-transform shadow-2xl"
+                >
+                  Find Homes
+                </Link>
+                <Link 
+                  to="/about"
+                  className="bg-surface/80 backdrop-blur-sm border border-outline/30 px-12 py-4 rounded-full text-lg font-semibold text-on-surface hover:bg-surface hover:scale-105 transition-all"
+                >
+                  About Us
+                </Link>
+              </>
+            )}
           </motion.div>
+
+          {/* Auth Section - Only show for non-authenticated users */}
+          {!isAuthenticated && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, delay: 1.0 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-6"
+            >
+              <Link 
+                to="/login"
+                className="bg-surface/80 backdrop-blur-sm border border-outline/30 px-8 py-3 rounded-full text-base font-medium text-on-surface hover:bg-surface hover:scale-105 transition-all"
+              >
+                Sign In
+              </Link>
+              <Link 
+                to="/register"
+                className="gilded-button px-8 py-3 rounded-full text-base font-medium hover:scale-105 transition-transform shadow-xl"
+              >
+                Register
+              </Link>
+            </motion.div>
+          )}
         </motion.div>
       </div>
       
